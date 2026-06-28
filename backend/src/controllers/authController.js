@@ -1,16 +1,24 @@
 import axios from "axios";
-import oauth2Client from "../utils/googleConfig.js";
+import { getOAuth2Client } from "../utils/googleConfig.js";
 import UserModel from "../models/User.js";
-import jwt from "jsonwebtoken";
+import { generateToken } from "../utils/jwt.js";
 
 const googleLogin = async (req, res) => {
   try {
     const { code } = req.body;
+    const oauth2Client = getOAuth2Client();
+
+    if (!oauth2Client) {
+      return res.status(503).json({
+        message: "Google login is not configured on the server",
+      });
+    }
+
     const googleRes = await oauth2Client.getToken(code);
     oauth2Client.setCredentials(googleRes.tokens);
 
     const userRes = await axios.get(
-      `https://www.googleapis.com/oauth2/v1/userinfo?alt=json&access_token=${googleRes.tokens.access_token}`
+      `https://www.googleapis.com/oauth2/v1/userinfo?alt=json&access_token=${googleRes.tokens.access_token}`,
     );
     const { email, name } = userRes.data;
 
@@ -18,10 +26,8 @@ const googleLogin = async (req, res) => {
     if (!user) {
       user = await UserModel.create({ name, email, authProvider: "google" });
     }
-    const { _id } = user;
-    const token = jwt.sign({ _id, email }, process.env.JWT_SECRET, {
-      expiresIn: process.env.JWT_EXPIRES_IN,
-    });
+
+    const token = generateToken(user);
     return res.status(200).json({
       message: "success",
       token,

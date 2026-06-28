@@ -1,11 +1,23 @@
 import mongoose from "mongoose";
 
+const globalForMongoose = globalThis;
+
 export const connectDB = async () => {
   try {
-    await mongoose.connect(process.env.MONGO_URI);
+    if (!process.env.MONGO_URI) {
+      throw new Error("MONGO_URI is not configured");
+    }
+
+    if (!globalForMongoose.__mongooseConnectionPromise) {
+      globalForMongoose.__mongooseConnectionPromise = mongoose.connect(
+        process.env.MONGO_URI,
+      );
+    }
+
+    await globalForMongoose.__mongooseConnectionPromise;
     console.log("MONGODB CONNECTED SUCCESSFULLY!");
   } catch (error) {
     console.error("Error connecting to MONGODB", error);
-    process.exit(1); // exit with failure
+    throw error;
   }
 };
