@@ -352,10 +352,7 @@ The frontend will run on `http://localhost:5173`
      - `http://localhost:5173` (for local development)
 6. Copy the **Client ID** and **Client Secret**
 7. Add them to your backend `.env` file
-8. **Important**: Also update the Client ID in `frontend/src/App.jsx`:
-   ```javascript
-   <GoogleOAuthProvider clientId="YOUR_CLIENT_ID_HERE">
-   ```
+8. Set VITE_GOOGLE_CLIENT_ID in frontend/.env to the same Client ID. Set the same variable in your hosting provider before building the frontend. The client ID is public; keep the client secret only in backend/.env.
 
 #### 5. Redis Setup (Optional but Recommended)
 
