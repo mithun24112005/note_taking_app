@@ -17,6 +17,7 @@ export const connectDB = async () => {
     await globalForMongoose.__mongooseConnectionPromise;
     console.log("MONGODB CONNECTED SUCCESSFULLY!");
   } catch (error) {
+    globalForMongoose.__mongooseConnectionPromise = null;
     console.error("Error connecting to MONGODB", error);
     throw error;
   }

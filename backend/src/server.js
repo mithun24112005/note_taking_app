@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import "dotenv/config";
 import express from "express";
 import cors from "cors";
@@ -35,6 +36,16 @@ app.use(
 );
 app.use(express.json()); // this middleware will parse JSON bodies: req.body
 app.use(apiRateLimiter);
+app.get("/api/health/mongodb", async (_req, res) => {
+  try {
+    await connectDB();
+    await mongoose.connection.db.admin().ping();
+    res.status(200).json({ status: "ok" });
+  } catch (error) {
+    console.error("MongoDB health check failed:", error.message);
+    res.status(503).json({ status: "unavailable" });
+  }
+});
 
 app.use("/api/auth", authRoutes);
 app.use("/api/notes", notesRoutes);
